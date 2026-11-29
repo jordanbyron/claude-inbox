@@ -24,20 +24,21 @@ RSpec.describe ClaudeInbox::Poller do
     expect(store.sessions.map(&:id)).to include("f23c8673")
   end
 
-  it "puts each poll in the store and the snapshot before the hand-over" do
-    Dir.mktmpdir do |dir|
-      path = File.join(dir, "snapshot.json")
+  context "with a snapshot file" do
+    let(:dir) { Dir.mktmpdir }
+    let(:path) { File.join(dir, "snapshot.json") }
+
+    after { FileUtils.remove_entry(dir) }
+
+    it "puts each poll in the store and the snapshot before the hand-over" do
       described_class.new(**poller_args, snapshot: ClaudeInbox::Snapshot.new(path: path)).once
       expect(store.sessions.map(&:id)).to include("f23c8673")
       rows = JSON.parse(File.read(path))["sections"].values.flatten
       expect(rows.map { |r| r["id"] }).to include("f23c8673")
     end
-  end
 
-  it "applies another front end's requests between polls and rewrites the snapshot" do
-    Dir.mktmpdir do |dir|
+    it "applies another front end's requests between polls and rewrites the snapshot" do
       File.write(File.join(dir, "1.json"), JSON.generate("action" => "settle", "id" => "f23c8673"))
-      path = File.join(dir, "snapshot.json")
       poller = described_class.new(**poller_args, snapshot: ClaudeInbox::Snapshot.new(path: path),
         actions: ClaudeInbox::Actions.new(dir: dir))
       poller.once
