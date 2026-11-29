@@ -60,29 +60,30 @@ RSpec.describe ClaudeInbox::Reaper do
     expect(client.removed).to be_empty
   end
 
-  it "keeps a session whose worktree refuses, and carries on with the rest" do
-    sessions = [session(id: "unpushed", **quiet), session(id: "clean", **quiet)]
-    store.update(sessions)
+  context "with a client that refuses the unpushed worktree" do
+    let(:client) { RecordingClient.new(refuse: %w[unpushed]) }
 
-    reaper = described_class.new(RecordingClient.new(refuse: %w[unpushed]), store, log_path: log_path)
-    expect(reaper.sweep(sessions, now)).to eq(%w[clean])
-    expect(store.entry("unpushed")["reap_failed_at"]).to eq(now.to_i)
-    expect(store.entry("clean")).to be_nil
-    expect(File.read(log_path)).to include("kept — rm failed: worktree has unpushed commits")
-  end
+    it "keeps a session whose worktree refuses, and carries on with the rest" do
+      sessions = [session(id: "unpushed", **quiet), session(id: "clean", **quiet)]
+      store.update(sessions)
 
-  it "backs off a refused session for RETRY_AFTER, then tries once more" do
-    sessions = [session(id: "unpushed", **quiet)]
-    store.update(sessions)
-    refusing = RecordingClient.new(refuse: %w[unpushed])
-    reaper = described_class.new(refusing, store, log_path: log_path)
+      expect(reaper.sweep(sessions, now)).to eq(%w[clean])
+      expect(store.entry("unpushed")["reap_failed_at"]).to eq(now.to_i)
+      expect(store.entry("clean")).to be_nil
+      expect(File.read(log_path)).to include("kept — rm failed: worktree has unpushed commits")
+    end
 
-    reaper.sweep(sessions, now)
-    expect(reaper.sweep(sessions, now + described_class::RETRY_AFTER - 60)).to be_empty
-    expect(File.read(log_path).lines.size).to eq(1)
+    it "backs off a refused session for RETRY_AFTER, then tries once more" do
+      sessions = [session(id: "unpushed", **quiet)]
+      store.update(sessions)
 
-    reaper.sweep(sessions, now + described_class::RETRY_AFTER + 60)
-    expect(File.read(log_path).lines.size).to eq(2)
+      reaper.sweep(sessions, now)
+      expect(reaper.sweep(sessions, now + described_class::RETRY_AFTER - 60)).to be_empty
+      expect(File.read(log_path).lines.size).to eq(1)
+
+      reaper.sweep(sessions, now + described_class::RETRY_AFTER + 60)
+      expect(File.read(log_path).lines.size).to eq(2)
+    end
   end
 
   it "refuses to reap anything it cannot write an audit line for" do
