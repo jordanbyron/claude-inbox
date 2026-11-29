@@ -82,9 +82,10 @@ module ClaudeInbox
       def issue
         scopes = SCOPES.flat_map { |s| ["--scope", s] }
         r = Subprocess.capture(@bin, "auth", "session", "issue", "--base-dir", @home, *scopes, "--label", "claude-inbox", "--ttl", TOKEN_TTL, "--token-only")
-        raise Error, "t3 auth session issue failed: #{r.err.strip}" unless r.success? && !r.out.strip.empty?
-        Records.save(@token_path, {"token" => r.out.strip}, perm: 0o600)
-        r.out.strip
+        token = r.out.strip
+        raise Error, "t3 auth session issue failed: #{r.err.strip}" unless r.success? && !token.empty?
+        Records.save(@token_path, {"token" => token}, perm: 0o600)
+        token
       end
 
       def http(origin, request, token)
