@@ -70,6 +70,8 @@ RSpec.describe ClaudeInbox::Remote::Start do
   end
 
   describe "POST /api/sessions" do
+    let(:argv) { ClaudeInbox::Claude::AgentsClient.spawn_args("claude", **client.spawns.last.except(:cwd, :color)) }
+
     it "starts the session the form would, and tells the inbox without moving anything" do
       r = phone.start({prompt: "fix it", cwd: "app", name: "phone", model: "opus", remote: true})
       expect(r.status).to eq(201)
@@ -149,20 +151,17 @@ RSpec.describe ClaudeInbox::Remote::Start do
     it "names the mode it let through, so the CLI doesn't work default out again for itself" do
       settings[project] = ClaudeInbox::Settings::Defaults.new(nil, nil, "plan")
       phone.start({prompt: "go", cwd: project})
-      argv = ClaudeInbox::Claude::AgentsClient.spawn_args("claude", **client.spawns.last.except(:cwd, :color))
       expect(argv.each_cons(2).to_a).to include(["--permission-mode", "plan"])
     end
 
     it "names auto where settings name no mode, so a settings file it doesn't read can't widen it" do
       expect(phone.start({prompt: "go", cwd: project}).status).to eq(201)
-      argv = ClaudeInbox::Claude::AgentsClient.spawn_args("claude", **client.spawns.last.except(:cwd, :color))
       expect(argv.each_cons(2).to_a).to include(["--permission-mode", "auto"])
     end
 
     it "names default there instead when auto isn't allowed, rather than let the CLI pick auto" do
       options[:allowed_modes] = %w[default plan]
       expect(phone.start({prompt: "go", cwd: project}).status).to eq(201)
-      argv = ClaudeInbox::Claude::AgentsClient.spawn_args("claude", **client.spawns.last.except(:cwd, :color))
       expect(argv.each_cons(2).to_a).to include(["--permission-mode", "default"])
     end
 
