@@ -43,6 +43,12 @@ module ClaudeInbox
       found
     end
 
+    # Text on one line with its runs of whitespace closed up, nil when nothing is left.
+    def squish(s)
+      words = s.to_s.split.join(" ")
+      words unless words.empty?
+    end
+
     def utf8(s) = String.new(s.to_s, encoding: Encoding::UTF_8).scrub("\uFFFD")
 
     # Control characters as \xNN, so quoted text can't reach the terminal

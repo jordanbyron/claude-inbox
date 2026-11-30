@@ -7,6 +7,13 @@ RSpec.describe ClaudeInbox::Text do
     expect(described_class.printable(nil)).to eq("")
   end
 
+  it "squishes whitespace runs and newlines into single spaces, and is nil when nothing is left" do
+    expect(described_class.squish("  a\n\n b   c \t")).to eq("a b c")
+    expect(described_class.squish(nil)).to be_nil
+    expect(described_class.squish("")).to be_nil
+    expect(described_class.squish(" \n\t ")).to be_nil
+  end
+
   it "truncates by display width, not characters" do
     expect(described_class.truncate("ab🎉cd", 3)).to eq("ab…")
     expect(described_class.truncate("ab🎉cdef", 5)).to eq("ab🎉…")

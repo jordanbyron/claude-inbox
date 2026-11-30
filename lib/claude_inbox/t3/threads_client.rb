@@ -9,6 +9,7 @@ require_relative "../session_request"
 require_relative "../session"
 require_relative "../store"
 require_relative "../subprocess"
+require_relative "../text"
 require_relative "server"
 require_relative "workspace"
 
@@ -22,7 +23,6 @@ module ClaudeInbox
 
       LIVE = %w[preparing queued starting running waiting].freeze
       STATES = {"failed" => "error", "completed" => "done"}.freeze
-      LINES = {"permission" => "waiting on approval", "question" => "waiting on input"}.freeze
 
       STARTS = %i[codex antigravity].freeze
       T3_ONLY = %i[antigravity].freeze
@@ -119,9 +119,9 @@ module ClaudeInbox
           id: thread["id"],
           kind: "background",
           cwd: thread["worktreePath"] || project&.dig("workspaceRoot"),
-          name: squish(thread["title"]),
+          name: Text.squish(thread["title"]),
           state: state,
-          line: LINES[blocked] || (squish(thread["lastError"]) if state == "error"),
+          line: BLOCKED_LINES[blocked] || (Text.squish(thread["lastError"]) if state == "error"),
           started_at: time(thread["createdAt"]),
           last_message_at: time(thread["updatedAt"]),
           branch: thread["branch"],
@@ -150,14 +150,9 @@ module ClaudeInbox
       # An async question leaves the run working past it.
       def self.blocking?(request) = request && request["blocking"] != false
 
-      def self.squish(text)
-        words = text.to_s.split.join(" ")
-        words unless words.empty?
-      end
-
       def self.time(iso) = iso && Time.iso8601(iso)
 
-      private_class_method :own?, :blocking?, :squish, :time
+      private_class_method :own?, :blocking?, :time
 
       private
 
