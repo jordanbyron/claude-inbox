@@ -80,8 +80,6 @@ module ClaudeInbox
       @home = home
     end
 
-    def caret = ->(cell) { @p.inverse(cell) }
-
     def frame(sections, view)
       return full_screen(sections, view) if view.screen
       width, height, selected = view.width, view.height, view.selected
@@ -208,7 +206,7 @@ module ClaudeInbox
 
     def footer(width, view)
       text =
-        if view.filter_editing then " " + @theme.cyan_bold("/") + view.filter.row(width - 2, cursor: caret)
+        if view.filter_editing then " " + @theme.cyan_bold("/") + view.filter.row(width - 2, cursor: @theme.method(:caret))
         elsif view.filter then " " + @theme.cyan_bold("/") + view.filter.to_s + @p.dim("  esc clears")
         else " " + @theme.hints(footer_keys(view))
         end

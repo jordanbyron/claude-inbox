@@ -37,6 +37,10 @@ module ClaudeInbox
       (pr.trouble && !quiet) ? badge + dim(" · ") + tint(PR_TROUBLE_HUES[pr.health], pr.trouble) : badge
     end
 
+    # The cell the cursor sits on, drawn as a block by inverting it: a bar
+    # between cells would shift everything after it a column to the right.
+    def caret(cell) = "\e[7m#{cell}\e[0m"
+
     def underline(text) = "\e[4m#{text}\e[24m"
 
     # The inverse of `color`, for a selected row or choice.

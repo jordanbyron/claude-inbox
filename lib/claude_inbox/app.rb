@@ -312,7 +312,7 @@ module ClaudeInbox
     end
 
     def modal_lines(width)
-      @modal.frame(width, @renderer.caret) if @modal.is_a?(Dialog)
+      @modal.frame(width) if @modal.is_a?(Dialog)
     end
 
     def status_text(now)

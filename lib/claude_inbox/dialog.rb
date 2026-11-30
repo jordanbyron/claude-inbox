@@ -22,9 +22,9 @@ module ClaudeInbox
       @theme = Theme.new
     end
 
-    def frame(width, caret = nil)
+    def frame(width)
       box = box_width(width)
-      TTY::Box.frame(lines(box - 4, caret).join("\n"), title: {top_left: title}, padding: [0, 1], width: box)
+      TTY::Box.frame(lines(box - 4).join("\n"), title: {top_left: title}, padding: [0, 1], width: box)
         .split("\n")
     end
 
@@ -63,7 +63,7 @@ module ClaudeInbox
 
       def title = " Snooze "
 
-      def lines(_width, _caret) = MENU.map { |k, label, _| "  #{key(k)}  #{label}" } + ["", "  " + hint("esc", "cancel")]
+      def lines(_width) = MENU.map { |k, label, _| "  #{key(k)}  #{label}" } + ["", "  " + hint("esc", "cancel")]
 
       def press(name, key)
         return :cancel if dismiss?(name, key)
@@ -92,9 +92,9 @@ module ClaudeInbox
 
       # Drawn by hand: TTY::Box counts a link's hidden characters toward the
       # line's width, so it would clip every line that has a link.
-      def frame(width, _caret = nil)
+      def frame(width)
         inner = box_width(width) - 2
-        bordered(lines(inner - 2, nil).map { |l| " #{Text.pad(l, inner - 2)} " }, inner)
+        bordered(lines(inner - 2).map { |l| " #{Text.pad(l, inner - 2)} " }, inner)
       end
 
       def pick_by_url(url)
@@ -102,7 +102,7 @@ module ClaudeInbox
         @choice && :pick
       end
 
-      def lines(width, _caret)
+      def lines(width)
         (@prs.each_with_index.map { |pr, i| "  #{key((i + 1).to_s)}  #{label(pr)}" } +
           ["", "  #{hint(KEYS.fetch(kind), "#{kind} #{@prs.first.short}")} · #{key("esc")} #{@theme.dim("cancel")}"])
           .map { |line| Text.truncate(line, width) }
@@ -119,7 +119,7 @@ module ClaudeInbox
 
       # Titles vary, so the box grows to the longest line plus some air,
       # and never shrinks below a plain dialog.
-      def fit = [WIDTH, lines(Float::INFINITY, nil).map { |l| Text.width(l) }.max + MARGIN].max
+      def fit = [WIDTH, lines(Float::INFINITY).map { |l| Text.width(l) }.max + MARGIN].max
 
       # The list's badge, then the title. A bare #190 is ambiguous only
       # once the list spans repos.
@@ -145,7 +145,7 @@ module ClaudeInbox
 
       def title = TITLES.fetch(kind)
 
-      def lines(width, _caret)
+      def lines(width)
         case kind
         when :stop then [ask("Stop", width), *answers("stop it", "cancel")]
         when :delete
@@ -190,12 +190,12 @@ module ClaudeInbox
 
       # Drawn by hand: TTY::Box measures an emoji as one column, which
       # pushes the right border out on every line that has one.
-      def frame(width, _caret = nil)
+      def frame(width)
         inner = box_width(width) - 2
-        bordered(lines(inner, nil).map { |l| Text.pad(l, inner) }, inner)
+        bordered(lines(inner).map { |l| Text.pad(l, inner) }, inner)
       end
 
-      def lines(_width, _caret)
+      def lines(_width)
         ["", *SKETCH, "",
           "  • Every session, docked beside the transcript",
           "  • Switch sessions without leaving the one you're in",
@@ -224,8 +224,8 @@ module ClaudeInbox
 
       def title = TITLES.fetch(kind)
 
-      def lines(width, caret)
-        [QUESTIONS.fetch(kind), "", "  > " + @buffer.row(width - 4, cursor: caret), "",
+      def lines(width)
+        [QUESTIONS.fetch(kind), "", "  > " + @buffer.row(width - 4, cursor: @theme.method(:caret)), "",
           "  #{key("⏎")} #{@theme.dim("save")} · #{key("esc")} #{@theme.dim("cancel")}"]
       end
 
