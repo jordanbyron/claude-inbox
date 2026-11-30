@@ -22,7 +22,7 @@ module ClaudeInbox
 
       def title = " Pair a phone "
 
-      def lines(width, _caret)
+      def lines(width)
         s = @snapshot.call
         out = ["  " + state_line(s), ""]
         out += (s.state == :listening) ? listening_lines(s) : advice(s, width)

@@ -339,14 +339,10 @@ module ClaudeInbox
       f.equal?(focused) ? @theme.yellow_bold("▶ ") + @p.bold(label) : "  " + @p.dim(label)
     end
 
-    # The cell the cursor sits on, drawn as a block by inverting it: a bar
-    # between cells would shift everything after it a column to the right.
-    def caret = ->(cell) { @p.inverse(cell) }
-
     def field_value(f, w)
       on = f.equal?(focused)
       if f.kind == :text
-        return f.value.row(w, cursor: caret) if on
+        return f.value.row(w, cursor: @theme.method(:caret)) if on
         if f.value.empty?
           @p.dim((f.key == :name) ? "(none — claude picks one)" : "")
         else
@@ -374,7 +370,7 @@ module ClaudeInbox
     def prompt_box(f, w, h)
       on = f.equal?(focused)
       edge = ->(s) { @theme.tint((:cyan if on), s) }
-      rows, hidden = f.value.view(w - 4, h, cursor: (caret if on), chip: ->(s) { @theme.cyan_bold(s) })
+      rows, hidden = f.value.view(w - 4, h, cursor: (@theme.method(:caret) if on), chip: ->(s) { @theme.cyan_bold(s) })
       rows = [@p.dim("What should this session do?")] if f.value.empty? && !on
       rows += [""] * (h - rows.size)
       [top_edge(edge, w, hidden)] +
