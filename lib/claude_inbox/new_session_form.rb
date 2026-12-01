@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "pastel"
 require_relative "claude/agents_client"
 require_relative "images"
 require_relative "palette"
@@ -46,7 +45,6 @@ module ClaudeInbox
     # what default means there; nil for one that can't start now. The
     # Harness field shows only when there is more than one.
     def initialize(cwd:, dirs: [], choices: {claude: Claude::AgentsClient::CHOICES}, home: Dir.home, clipboard: Images.method(:from_clipboard))
-      @p = Pastel.new(enabled: true)
       @theme = Theme.new
       @home = home
       @clipboard = clipboard
@@ -165,10 +163,10 @@ module ClaudeInbox
       menu_rows = menu_lines(inner_w, [height - fixed - 3, MENU_ROWS].min)
       prompt_h = [height - fixed - menu_rows.size, 3].max
       out = [""]
-      title = @busy ? @p.dim("Starting session…") : @p.bold("New session")
+      title = @busy ? @theme.dim("Starting session…") : @theme.bold("New session")
       out << "  " + (@confirm_discard ? @theme.red("Discard this session? (y/n)") : title)
       out << ""
-      out << "  " + field_label(field(:prompt)) + @p.dim("  ⏎ newline")
+      out << "  " + field_label(field(:prompt)) + @theme.dim("  ⏎ newline")
       out += prompt_box(field(:prompt), inner_w, prompt_h)
       out += menu_rows if focused.key == :prompt
       out << ""
@@ -180,10 +178,10 @@ module ClaudeInbox
     end
 
     def footer
-      return @p.dim("starting session…") if @busy
+      return @theme.dim("starting session…") if @busy
       return @theme.hints([["y", "discard"], ["esc", "keep editing"]]) if @confirm_discard
       return @theme.red(@error) if @error
-      return @p.dim("matches: ") + @candidates.join(@p.dim("  ")) if @candidates
+      return @theme.dim("matches: ") + @candidates.join(@theme.dim("  ")) if @candidates
       return @theme.hints([["↑ ↓", "choose"], ["⇥ ⏎", "pick"], ["esc", "close"]]) if menu
       keys =
         case focused.kind
@@ -328,15 +326,15 @@ module ClaudeInbox
         name = Text.pad(c.to_s, name_w)
         tag = (i == shown.size - 1) ? more.size : 0
         desc = Text.truncate(c.description, w - name_w - 8 - tag)
-        "    " + (on ? @theme.pill(" #{name} ", :cyan) : @theme.cyan(" #{name} ")) + " " + (on ? desc : @p.dim(desc))
+        "    " + (on ? @theme.pill(" #{name} ", :cyan) : @theme.cyan(" #{name} ")) + " " + (on ? desc : @theme.dim(desc))
       end
-      rows[-1] = Text.pad(rows[-1], w - more.size) + @p.dim(more)
+      rows[-1] = Text.pad(rows[-1], w - more.size) + @theme.dim(more)
       rows
     end
 
     def field_label(f)
       label = Text.pad(f.label, 14)
-      f.equal?(focused) ? @theme.yellow_bold("▶ ") + @p.bold(label) : "  " + @p.dim(label)
+      f.equal?(focused) ? @theme.yellow_bold("▶ ") + @theme.bold(label) : "  " + @theme.dim(label)
     end
 
     def field_value(f, w)
@@ -344,7 +342,7 @@ module ClaudeInbox
       if f.kind == :text
         return f.value.row(w, cursor: @theme.method(:caret)) if on
         if f.value.empty?
-          @p.dim((f.key == :name) ? "(none — claude picks one)" : "")
+          @theme.dim((f.key == :name) ? "(none — claude picks one)" : "")
         else
           f.value.row(w)
         end
@@ -354,7 +352,7 @@ module ClaudeInbox
           text = "#{c} (unavailable)" if f.key == :harness && unavailable?(c.to_sym)
           if c == f.value then (on ? @theme.pill(" #{text} ", :cyan) : @theme.cyan_bold(" #{text} "))
           elsif f.key == :color then Palette.paint(" #{text} ", c)
-          else @p.dim(" #{text} ")
+          else @theme.dim(" #{text} ")
           end
         }.join(" ")
       end
@@ -371,7 +369,7 @@ module ClaudeInbox
       on = f.equal?(focused)
       edge = ->(s) { @theme.tint((:cyan if on), s) }
       rows, hidden = f.value.view(w - 4, h, cursor: (@theme.method(:caret) if on), chip: ->(s) { @theme.cyan_bold(s) })
-      rows = [@p.dim("What should this session do?")] if f.value.empty? && !on
+      rows = [@theme.dim("What should this session do?")] if f.value.empty? && !on
       rows += [""] * (h - rows.size)
       [top_edge(edge, w, hidden)] +
         rows.map { |r| "  " + edge.call("│") + " " + Text.pad(r, w - 4) + " " + edge.call("│") } +
@@ -381,7 +379,7 @@ module ClaudeInbox
     # How much of a long prompt is scrolled out of sight goes in the top
     # border, where it can't collide with the text or the cursor.
     def top_edge(edge, w, hidden)
-      label = (hidden > 0) ? @p.dim(" ↑ #{hidden} more ") : ""
+      label = (hidden > 0) ? @theme.dim(" ↑ #{hidden} more ") : ""
       "  " + edge.call("┌" + "─" * (w - 2 - Text.width(label))) + label + edge.call("┐")
     end
 

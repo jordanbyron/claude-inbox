@@ -24,6 +24,9 @@ module ClaudeInbox
     end
 
     def dim(text) = "\e[2m#{text}\e[0m"
+    def bold(text) = "\e[1m#{text}\e[0m"
+    def italic(text) = "\e[3m#{text}\e[0m"
+    def bold_italic(text) = "\e[1;3m#{text}\e[0m"
 
     def tint(hue, text) = hue ? public_send(hue, text) : dim(text)
 

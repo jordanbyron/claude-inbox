@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "pastel"
 require_relative "text"
 require_relative "palette"
 require_relative "theme"
@@ -75,7 +74,6 @@ module ClaudeInbox
     ].freeze
 
     def initialize(home: Dir.home)
-      @p = Pastel.new(enabled: true)
       @theme = Theme.new
       @home = home
     end
@@ -137,10 +135,10 @@ module ClaudeInbox
     def header_right(view, room)
       meters = view.usage ? [usage_meters(view.usage, view.now), usage_meters(view.usage, view.now, resets: false)] : []
       (meters + [nil]).each do |m|
-        right = [view.status && @p.dim(view.status), m].compact.join(@p.dim("  ·  "))
+        right = [view.status && @theme.dim(view.status), m].compact.join(@theme.dim("  ·  "))
         return right.empty? ? right : right + " " if Text.width(right) < room
       end
-      (view.status && room > 1) ? @p.dim(Text.truncate(view.status, room - 1)) + " " : ""
+      (view.status && room > 1) ? @theme.dim(Text.truncate(view.status, room - 1)) + " " : ""
     end
 
     # "session ██░░░░░░░░ 24% · 3h left" per window, drawn and colored the way
@@ -151,7 +149,7 @@ module ClaudeInbox
         bar = "█" * filled + "░" * (10 - filled)
         left = w.resets_at.to_i - now.to_i if resets && w.resets_at
         figure = left&.positive? ? "#{w.percent}% · #{Text.age(left)} left" : "#{w.percent}%"
-        "#{@p.dim(w.label)} #{@theme.tint(usage_hue(w.percent), bar)} #{@p.dim(figure)}"
+        "#{@theme.dim(w.label)} #{@theme.tint(usage_hue(w.percent), bar)} #{@theme.dim(figure)}"
       end.join("  ")
     end
 
@@ -177,13 +175,13 @@ module ClaudeInbox
         header_chip(needing, "●", "need#{"s" if needing == 1} you", compact) { |s| @theme.red_bold(s) },
         header_chip(working, "✻", "working", compact) { |s| @theme.yellow(s) },
         header_chip(idle, "◌", "idle", compact) { |s| @theme.yellow(s) },
-        header_chip(terminals, "○", "terminal#{"s" if terminals > 1}", compact) { |s| @p.dim(s) },
+        header_chip(terminals, "○", "terminal#{"s" if terminals > 1}", compact) { |s| @theme.dim(s) },
         header_chip(remotes, "⇅", "remote", compact) { |s| @theme.blue(s) },
         header_chip(snoozed, "z", "snoozed", compact) { |s| @theme.purple(s) },
-        header_chip(settled, "◦", "settled", compact) { |s| @p.dim(s) }
+        header_chip(settled, "◦", "settled", compact) { |s| @theme.dim(s) }
       ]
-      chips << @p.dim("nothing running") if sections.all.empty?
-      [*chips, listening_chip(listening, compact)].compact.join(compact ? "  " : @p.dim("  ·  "))
+      chips << @theme.dim("nothing running") if sections.all.empty?
+      [*chips, listening_chip(listening, compact)].compact.join(compact ? "  " : @theme.dim("  ·  "))
     end
 
     # Red, and saying why, when the listener was asked for and isn't up.
@@ -207,7 +205,7 @@ module ClaudeInbox
     def footer(width, view)
       text =
         if view.filter_editing then " " + @theme.cyan_bold("/") + view.filter.row(width - 2, cursor: @theme.method(:caret))
-        elsif view.filter then " " + @theme.cyan_bold("/") + view.filter.to_s + @p.dim("  esc clears")
+        elsif view.filter then " " + @theme.cyan_bold("/") + view.filter.to_s + @theme.dim("  esc clears")
         else " " + @theme.hints(footer_keys(view))
         end
       Text.pad(text, width)
@@ -222,7 +220,7 @@ module ClaudeInbox
       title = " #{SECTION_TITLES[name]} "
       count_s = " #{count} "
       fill = [width - 3 - Text.width(title) - Text.width(count_s), 0].max
-      " " + section_color(name, "▎") + section_color(name, @p.bold(title)) + @p.dim("─" * fill) + @p.dim(count_s)
+      " " + section_color(name, "▎") + section_color(name, @theme.bold(title)) + @theme.dim("─" * fill) + @theme.dim(count_s)
     end
 
     def section_color(name, s) = @theme.tint(SECTION_HUES[name], s)
@@ -265,10 +263,10 @@ module ClaudeInbox
         centered(tray(tick), width),
         "",
         centered(QUIPS[(tick / 6) % QUIPS.size], width),
-        centered(@p.dim("waiting on claude agents · #{waited.floor}s"), width)
+        centered(@theme.dim("waiting on claude agents · #{waited.floor}s"), width)
       ]
       if waited >= LOADING_HINT_AFTER
-        block << "" << centered(@p.dim("slow? ") + @theme.cyan("claude daemon status") + @p.dim(" says whether the daemon is up"), width)
+        block << "" << centered(@theme.dim("slow? ") + @theme.cyan("claude daemon status") + @theme.dim(" says whether the daemon is up"), width)
       end
       [""] * [(height - block.size) / 2, 0].max + block
     end
@@ -282,8 +280,8 @@ module ClaudeInbox
       span = TRAY_SLOTS - 1
       i = tick % (span * 2)
       pos = (i <= span) ? i : span * 2 - i
-      cells = Array.new(TRAY_SLOTS) { |j| (j == pos) ? @theme.cyan_bold("●") : @p.dim("·") }
-      @p.dim("▌") + " " + cells.join(" ") + " " + @p.dim("▐")
+      cells = Array.new(TRAY_SLOTS) { |j| (j == pos) ? @theme.cyan_bold("●") : @theme.dim("·") }
+      @theme.dim("▌") + " " + cells.join(" ") + " " + @theme.dim("▐")
     end
 
     def centered(s, width)
@@ -294,9 +292,9 @@ module ClaudeInbox
     def empty_state
       [
         "", "",
-        "   " + @p.bold("Nothing running."),
-        "   " + @p.dim("Start one from any terminal with ") + @theme.cyan("claude --bg \"task\""),
-        "   " + @p.dim("or press ") + @theme.cyan("R") + @p.dim(" to poll again.")
+        "   " + @theme.bold("Nothing running."),
+        "   " + @theme.dim("Start one from any terminal with ") + @theme.cyan("claude --bg \"task\""),
+        "   " + @theme.dim("or press ") + @theme.cyan("R") + @theme.dim(" to poll again.")
       ]
     end
 
@@ -305,8 +303,8 @@ module ClaudeInbox
       marker = sel ? @theme.yellow_bold("▶") : " "
       summary = "… #{count} #{SECTION_TITLES[name].downcase}"
       text =
-        if arrival then section_color(name, @p.bold(summary)) + section_color(name, "  + #{arrival.label}")
-        else @p.dim(summary) + (sel ? @p.dim("   ⏎ or zo to expand") : "")
+        if arrival then section_color(name, @theme.bold(summary)) + section_color(name, "  + #{arrival.label}")
+        else @theme.dim(summary) + (sel ? @theme.dim("   ⏎ or zo to expand") : "")
         end
       " #{marker} " + text
     end
@@ -340,7 +338,7 @@ module ClaudeInbox
 
       # The session's own line when it has one; the path is what is left to
       # say about a terminal, which has none.
-      detail = @p.dim("       ↳ " + Text.truncate(s.line || short_path(s.cwd), [width - 10, 0].max))
+      detail = @theme.dim("       ↳ " + Text.truncate(s.line || short_path(s.cwd), [width - 10, 0].max))
       [first, detail]
     end
 
@@ -363,9 +361,9 @@ module ClaudeInbox
     # client does, and the selected one under its caret.
     def style_label(label, row, quiet, bold)
       styled =
-        if quiet then Palette::SEQUENCES.key?(row.session.color) ? label : @p.dim(label)
-        elsif row.alias_name then bold ? @p.bold.italic(label) : @p.italic(label)
-        elsif bold then @p.bold(label)
+        if quiet then Palette::SEQUENCES.key?(row.session.color) ? label : @theme.dim(label)
+        elsif row.alias_name then bold ? @theme.bold_italic(label) : @theme.italic(label)
+        elsif bold then @theme.bold(label)
         else label
         end
       Palette.paint(styled, row.session.color)
@@ -373,14 +371,14 @@ module ClaudeInbox
 
     def glyph_for(s, section, tick)
       return @theme.purple("z") if section == :snoozed
-      return @p.dim("◦") if section == :settled
+      return @theme.dim("◦") if section == :settled
       case s.effective_state
       when "blocked" then @theme.red_bold("?")
       when "error" then @theme.red_bold("✗")
       when "working" then @theme.yellow(s.waiting_on_work? ? "◌" : spinner(tick))
       when "done" then @theme.green("✓")
-      when "idle" then @p.dim("■")
-      else @p.dim("·")
+      when "idle" then @theme.dim("■")
+      else @theme.dim("·")
       end
     end
 
@@ -393,18 +391,18 @@ module ClaudeInbox
           wake = @theme.purple(row.parked? ? "parked" : "wakes in #{Text.age(row.wake_at.to_i - now.to_i)}")
           row.pinned? ? wake + @theme.cyan(" ★") : wake
         when :settled
-          @p.dim("#{word(s.state)}#{harness_tag(s)} · #{age}")
+          @theme.dim("#{word(s.state)}#{harness_tag(s)} · #{age}")
         else
           if s.interactive?
             where = s.remote? ? "remote" : "your terminal"
-            state_badge(s) + @p.dim(" · #{where} · #{age}")
+            state_badge(s) + @theme.dim(" · #{where} · #{age}")
           else
             remote = s.remote_control? ? @theme.blue(" ⇅") : ""
-            state_badge(s) + remote + @p.dim("#{harness_tag(s)} · #{age}")
+            state_badge(s) + remote + @theme.dim("#{harness_tag(s)} · #{age}")
           end
         end
       pr = pr_badge(s, section)
-      pr ? base + @p.dim(" · ") + pr : base
+      pr ? base + @theme.dim(" · ") + pr : base
     end
 
     # Claude is the default; any other harness names itself.
@@ -415,7 +413,7 @@ module ClaudeInbox
       pr = s.pr
       return nil unless pr
       badge = @theme.pr_badge(pr, quiet: section == :settled)
-      more = (s.prs.size > 1) ? @p.dim(" · +#{s.prs.size - 1}") : ""
+      more = (s.prs.size > 1) ? @theme.dim(" · +#{s.prs.size - 1}") : ""
       badge + more
     end
 
@@ -426,9 +424,9 @@ module ClaudeInbox
         @theme.red_bold("needs you#{detail}")
       when "error" then @theme.red_bold(word("error"))
       when "working" then working_badge(s)
-      when "done" then @theme.green("done") + ((s.alive? && !s.interactive?) ? @p.dim(" · #{s.status}") : "")
-      when "idle" then @p.dim(word("idle"))
-      else @p.dim(s.state.to_s)
+      when "done" then @theme.green("done") + ((s.alive? && !s.interactive?) ? @theme.dim(" · #{s.status}") : "")
+      when "idle" then @theme.dim(word("idle"))
+      else @theme.dim(s.state.to_s)
       end
     end
 
@@ -440,7 +438,7 @@ module ClaudeInbox
     def working_badge(s)
       return @theme.yellow("waiting#{": #{s.waiting_for}" if s.waiting_for}") if s.status == "waiting"
       label = s.in_flight
-      @theme.yellow(s.waiting_on_work? ? "idle" : "working") + (label ? @p.dim(" · #{label}") : "")
+      @theme.yellow(s.waiting_on_work? ? "idle" : "working") + (label ? @theme.dim(" · #{label}") : "")
     end
 
     def short_path(path)
@@ -462,7 +460,7 @@ module ClaudeInbox
         base = Text.strip_ansi(out[y])
         prefix = Text.pad(Text.take(base, left), left)
         suffix = Text.drop(base, left + block_w)
-        out[y] = Text.pad(@p.dim(prefix) + Text.pad(bl, block_w) + @p.dim(suffix), width)
+        out[y] = Text.pad(@theme.dim(prefix) + Text.pad(bl, block_w) + @theme.dim(suffix), width)
       end
       out
     end
