@@ -2,6 +2,7 @@
 
 require "json"
 require "time"
+require_relative "../text"
 
 module ClaudeInbox
   module Claude
@@ -92,8 +93,7 @@ module ClaudeInbox
           when "done" then result || detail
           else detail
           end
-        line = line.to_s.gsub(/\s+/, " ").strip
-        line.empty? ? nil : line
+        Text.squish(line)
       end
 
       # "1 shell", "2 agents · 1 shell": the pieces of the fan still open. A
