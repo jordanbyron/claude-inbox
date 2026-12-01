@@ -10,7 +10,7 @@ module ClaudeInbox
   # what settings.json names, refreshed by the installed gem on every launch.
   module Mod
     DIR = File.expand_path("../../mod", __dir__)
-    LINK = File.join(Dir.home, ".config", "claude-inbox", "mod")
+    LINK = File.join(CONFIG_DIR, "mod")
     NAME = "inbox-pane"
     SETTINGS = File.join(Dir.home, ".claude", "settings.json")
     # What the pane runs headless: a checkout's own, or the gem's from PATH.
@@ -74,7 +74,7 @@ module ClaudeInbox
     # Asks once, on the first launch that finds the pane missing, whether to
     # add it. Whatever the answer, a marker file keeps it from asking again.
     class Offer
-      MARKER = File.join(Dir.home, ".config", "claude-inbox", "pane-offered")
+      MARKER = File.join(CONFIG_DIR, "pane-offered")
 
       def self.disabled = new(marker: nil)
 

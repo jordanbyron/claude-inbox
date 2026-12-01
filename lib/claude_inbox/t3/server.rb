@@ -4,6 +4,7 @@ require "json"
 require "net/http"
 require "socket"
 require "uri"
+require_relative "../../claude_inbox"
 require_relative "../debug"
 require_relative "../harnesses"
 require_relative "../records"
@@ -22,7 +23,7 @@ module ClaudeInbox
       TIMEOUT = 5
       PROTOCOL = 2
       HOME = File.join(Dir.home, ".t3")
-      TOKEN_PATH = File.join(Dir.home, ".config", "claude-inbox", "t3-token.json")
+      TOKEN_PATH = File.join(CONFIG_DIR, "t3-token.json")
       # Only what reading and acting on threads needs.
       SCOPES = %w[orchestration:read orchestration:operate].freeze
       TOKEN_TTL = "30d"

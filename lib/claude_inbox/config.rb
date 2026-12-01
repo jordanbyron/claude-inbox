@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
 require "shellwords"
+require_relative "../claude_inbox"
 
 module ClaudeInbox
   # Arguments for every launch. They go before the typed ones, so a typed
   # flag wins.
   module Config
-    PATH = File.join(Dir.home, ".config", "claude-inbox", "config")
+    PATH = File.join(CONFIG_DIR, "config")
 
     def self.argv(typed, path:)
       args(path) + typed

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "fileutils"
+require_relative "../claude_inbox"
 require_relative "subprocess"
 
 module ClaudeInbox
@@ -9,7 +10,7 @@ module ClaudeInbox
   # the lock over from a headless process, which it ends, and never from
   # another inbox; a headless process that finds the lock held exits.
   class WriterLock
-    DEFAULT_PATH = File.join(Dir.home, ".config", "claude-inbox", "writer.lock")
+    DEFAULT_PATH = File.join(CONFIG_DIR, "writer.lock")
     EVICT_TRIES = 20
 
     def self.disabled = new(path: nil)

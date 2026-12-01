@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../claude_inbox"
 require_relative "records"
 
 module ClaudeInbox
@@ -8,7 +9,7 @@ module ClaudeInbox
   # own session. Only that inbox can act on it, which is why the asker gives
   # up on a request nobody takes, and why the request names who asked.
   class Switch
-    DEFAULT_PATH = File.join(Dir.home, ".config", "claude-inbox", "switch.json")
+    DEFAULT_PATH = File.join(CONFIG_DIR, "switch.json")
 
     def self.disabled = new(path: nil)
 

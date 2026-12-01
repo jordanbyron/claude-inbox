@@ -3,6 +3,7 @@
 require "fileutils"
 require "json"
 require "socket"
+require_relative "../../claude_inbox"
 require_relative "../claude/agents_client"
 require_relative "http"
 require_relative "pairing"
@@ -21,7 +22,7 @@ module ClaudeInbox
     class Listener
       DEFAULT_PORT = 7433
       DEFAULT_MODES = %w[default auto plan].freeze
-      LOCK_PATH = File.join(Dir.home, ".config", "claude-inbox", "listen.lock")
+      LOCK_PATH = File.join(CONFIG_DIR, "listen.lock")
       MAX_CONNECTIONS = 4
       # Per host, so one host's idle sockets can't shut the others out. Two,
       # so a phone loading the page doesn't turn its own requests away.
