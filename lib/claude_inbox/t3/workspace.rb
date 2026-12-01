@@ -35,8 +35,7 @@ module ClaudeInbox
       end
 
       def added
-        r = Subprocess.capture(@server.bin, "project", "add", "--base-dir", @server.home, top || @cwd)
-        raise Server::Error, "t3 project add failed: #{r.err.strip}" unless r.success?
+        @server.add_project(top || @cwd)
         @projects = nil
         containing or raise Server::Error, "T3 Code did not add #{@cwd} as a project"
       end
