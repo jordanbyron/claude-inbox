@@ -2,10 +2,9 @@
 
 module ClaudeInbox
   # Every harness's adapter behind one client: the list is all of theirs,
-  # and an action on a session goes to the adapter that made it. Adopting
-  # is Claude's alone, and so is a start that names no harness. T3 runs
+  # and an action on a session goes to the adapter that made it. T3 runs
   # other harnesses' agents, so a start goes to it for any harness it has
-  # ready, and Codex falls back to its own daemon when T3 has not.
+  # ready.
   class Harnesses
     # What an adapter raises when its harness refuses, or is not there to ask.
     class Error < StandardError; end
