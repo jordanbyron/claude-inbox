@@ -3,7 +3,6 @@ PATH
   specs:
     claude-inbox (0.15.0)
       optparse (>= 0.5)
-      pastel (~> 0.8)
       tty-box (~> 0.7)
       tty-cursor (~> 0.7)
       tty-reader (~> 0.9)

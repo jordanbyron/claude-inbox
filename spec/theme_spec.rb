@@ -26,4 +26,10 @@ RSpec.describe ClaudeInbox::Theme do
     badge = theme.pr_badge(pr.call(number: 190, state: "OPEN", health: "FAILING"), quiet: true)
     expect(badge).to eq(linked.call(theme.dim("#190"), 190) + theme.dim(" open"))
   end
+
+  it "bolds, italicizes, or does both" do
+    expect(theme.bold("x")).to eq("\e[1mx\e[0m")
+    expect(theme.italic("x")).to eq("\e[3mx\e[0m")
+    expect(theme.bold_italic("x")).to eq("\e[1;3mx\e[0m")
+  end
 end
