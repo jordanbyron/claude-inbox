@@ -20,6 +20,12 @@ module ClaudeInbox
       # the person never typed (docs/cli-quirks.md).
       REMINDER = %r{<system-reminder>.*?</system-reminder>}m
 
+      # Where the CLI keeps a directory's transcripts: every slash and dot in
+      # the path becomes a dash.
+      def self.path(cwd, session_id, home: Dir.home)
+        File.join(home, ".claude", "projects", cwd.gsub(%r{[/.]}, "-"), "#{session_id}.jsonl")
+      end
+
       def initialize
         @seen = {} # path => [size, time]
         @mutex = Mutex.new
@@ -63,7 +69,7 @@ module ClaudeInbox
 
       def path_for(session, home)
         session.transcript_path ||
-          (session.cwd && session.session_id && AgentsClient.transcript_path(session.cwd, session.session_id, home: home))
+          (session.cwd && session.session_id && self.class.path(session.cwd, session.session_id, home: home))
       end
 
       def scan_back(file)
