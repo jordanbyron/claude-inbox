@@ -34,8 +34,6 @@ module ClaudeInbox
         @timeout = timeout
       end
 
-      attr_reader :bin, :home
-
       def installed? = File.directory?(@home)
 
       def shell = quietly("shell") { shell! }
@@ -52,6 +50,11 @@ module ClaudeInbox
           ticket = JSON.parse(http(origin, Net::HTTP::Post.new("/api/auth/websocket-ticket"), token))["ticket"]
           rpc(origin, ticket, tag, payload)
         end
+      end
+
+      def add_project(dir)
+        r = Subprocess.capture(@bin, "project", "add", "--base-dir", @home, dir)
+        raise Error, "t3 project add failed: #{r.err.strip}" unless r.success?
       end
 
       private
