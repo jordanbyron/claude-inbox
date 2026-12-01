@@ -4,6 +4,7 @@ require "json"
 require_relative "../session"
 require_relative "../store"
 require_relative "../subprocess"
+require_relative "../text"
 require_relative "daemon"
 require_relative "relay"
 
@@ -28,8 +29,6 @@ module ClaudeInbox
         "waitingOnApproval" => ["blocked", "permission"], "waitingOnUserInput" => ["blocked", "question"],
         "active" => ["working"], "systemError" => ["error"], "idle" => ["idle"], "notLoaded" => ["idle"]
       }.freeze
-
-      LINES = {"permission" => "waiting on approval", "question" => "waiting on input"}.freeze
 
       # The form's Permissions as thread/start's approval policy and sandbox.
       # "default" sends neither, so Codex's own config decides, as in its TUI.
@@ -116,17 +115,17 @@ module ClaudeInbox
       # session is; the TUI never marks one read, so it stays done.
       def self.session(thread, read_state = nil)
         state, blocked_kind = state(thread["status"] || {}, unread: !read_state&.dig("firstUnread").nil?)
-        preview = squish(thread["preview"])
+        preview = Text.squish(thread["preview"])
         Session.new(
           harness: :codex,
           actions: ACTIONS,
           id: thread["id"],
           kind: "background",
           cwd: thread["cwd"],
-          name: squish(thread["name"]) || preview,
+          name: Text.squish(thread["name"]) || preview,
           intent: preview,
           state: state,
-          line: LINES[blocked_kind],
+          line: BLOCKED_LINES[blocked_kind],
           started_at: time(thread["createdAt"]),
           last_message_at: time(thread["updatedAt"]),
           branch: thread.dig("gitInfo", "branch"),
@@ -140,14 +139,9 @@ module ClaudeInbox
         [(state == "idle" && unread) ? "done" : state, kind]
       end
 
-      def self.squish(text)
-        words = text.to_s.split.join(" ")
-        words unless words.empty?
-      end
-
       def self.time(seconds) = seconds && Time.at(seconds)
 
-      private_class_method :squish, :time
+      private_class_method :time
 
       private
 

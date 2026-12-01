@@ -8,6 +8,9 @@ module ClaudeInbox
   # What the screen and the pane have always called the two states OSC 7501 renamed.
   STATE_WORDS = {"error" => "failed", "idle" => "stopped"}.freeze
 
+  # The line under a blocked session, by the kind of block its adapter reports.
+  BLOCKED_LINES = {"permission" => "waiting on approval", "question" => "waiting on input"}.freeze
+
   # One session in the words any harness can say, filled in by that
   # harness's adapter. Immutable, and the enrichers hand back copies via
   # `with`, so a list already given to another thread cannot move under it.
