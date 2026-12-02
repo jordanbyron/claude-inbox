@@ -75,6 +75,8 @@ module ClaudeInbox
 
     def project = cwd ? File.basename(cwd) : ""
 
+    def existing_cwd = (cwd if cwd && File.directory?(cwd))
+
     # The PR you would act on. One only mentioned loses to any live one.
     def pr = prs.each_with_index.min_by { |pr, i| [headline_rank(pr), i] }&.first
 

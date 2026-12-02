@@ -57,7 +57,7 @@ module ClaudeInbox
 
       def attach(session)
         handoff = File.join(Dir.tmpdir, "claude-inbox-handoff-#{SecureRandom.hex(8)}.json")
-        here = (session.cwd && File.directory?(session.cwd)) ? {chdir: session.cwd} : {}
+        here = {chdir: session.existing_cwd}.compact
         ran = system(*Subprocess.command(@tria, "attach", session.id, "--handoff", handoff, **here))
         @out.puts "#{@tria} would not start" if ran.nil?
         next_row = Records.read(handoff)["attach"]

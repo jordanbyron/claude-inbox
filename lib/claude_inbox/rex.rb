@@ -32,7 +32,7 @@ module ClaudeInbox
       label = LABEL + session.key
       tab = blocks.find { |b| b["label"] == label }
       return bring(tab["block_id"], tab["window_id"]) if tab
-      cwd = (session.cwd && File.directory?(session.cwd)) ? ["-c", session.cwd] : []
+      cwd = (dir = session.existing_cwd) ? ["-c", dir] : []
       window = JSON.parse(rex("run", "--label", label, *cwd, "--json", command: attach_command(session)))["window_id"]
       rex("window", "rename", window, session.display_name)
       select(window)

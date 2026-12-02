@@ -17,6 +17,14 @@ RSpec.describe ClaudeInbox::Session do
     expect(session(created_at: Time.at(1)).created_at).to eq(Time.at(1))
   end
 
+  it "names its cwd as existing only while that directory is there" do
+    Dir.mktmpdir do |dir|
+      expect(described_class.new(cwd: dir).existing_cwd).to eq(dir)
+      expect(described_class.new(cwd: File.join(dir, "gone")).existing_cwd).to be_nil
+      expect(described_class.new.existing_cwd).to be_nil
+    end
+  end
+
   it "answers [] for prs even when handed nil, as the Struct it replaced did" do
     expect(described_class.new(id: "abc12345", prs: nil).pr).to be_nil
   end
