@@ -75,6 +75,10 @@ module ClaudeInbox
 
     def project = cwd ? File.basename(cwd) : ""
 
+    # Nil once the directory is gone, a worktree removed under the session,
+    # so nothing is started in it.
+    def existing_cwd = (cwd if cwd && File.directory?(cwd))
+
     # The PR you would act on. One only mentioned loses to any live one.
     def pr = prs.each_with_index.min_by { |pr, i| [headline_rank(pr), i] }&.first
 

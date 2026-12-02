@@ -72,7 +72,7 @@ module ClaudeInbox
       # directory, it first asks which to use. The block, polled alongside,
       # ends the attach early when it answers true.
       def attach(session, &stop)
-        here = (session.cwd && File.directory?(session.cwd)) ? {chdir: session.cwd} : {}
+        here = {chdir: session.existing_cwd}.compact
         Relay.run(Subprocess.command(@bin, "resume", session.id, **here), tty: @tty, out: @out, &stop)
       end
 
