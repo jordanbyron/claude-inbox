@@ -6,7 +6,7 @@ RSpec.describe ClaudeInbox::Claude::Transcript do
   subject(:transcript) { described_class.new }
 
   let(:home) { Dir.mktmpdir }
-  let(:path) { ClaudeInbox::Claude::AgentsClient.transcript_path("/Users/x/code/app", "u1", home: home) }
+  let(:path) { described_class.path("/Users/x/code/app", "u1", home: home) }
   let(:term) { session(id: nil, kind: "interactive", cwd: "/Users/x/code/app", session_id: "u1", status: "busy") }
   let(:user) do
     {"type" => "user", "timestamp" => "2026-10-21T15:00:00.000Z",
@@ -28,6 +28,10 @@ RSpec.describe ClaudeInbox::Claude::Transcript do
   end
 
   after { FileUtils.rm_rf(home) }
+
+  it "keeps a directory's transcripts under a name with every slash and dot made a dash" do
+    expect(described_class.path("/Users/x/.claude/w/p", "u1", home: "/Users/x")).to eq("/Users/x/.claude/projects/-Users-x--claude-w-p/u1.jsonl")
+  end
 
   it "reads the time of the last message past the records that carry none" do
     write.call([user, assistant, *bookkeeping])

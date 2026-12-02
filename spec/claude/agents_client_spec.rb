@@ -199,8 +199,6 @@ RSpec.describe ClaudeInbox::Claude::AgentsClient do
 
     it "resumes an adopted conversation under the daemon with Remote Control on" do
       expect(described_class.adopt_args("claude", "u1")).to eq(["claude", "--bg", "--resume", "u1", "--remote-control"])
-      expect(described_class.transcript_path("/Users/x/.claude/w/p", "u1", home: "/Users/x"))
-        .to eq("/Users/x/.claude/projects/-Users-x--claude-w-p/u1.jsonl")
     end
 
     it "reads a worker's bridge id off its command line" do

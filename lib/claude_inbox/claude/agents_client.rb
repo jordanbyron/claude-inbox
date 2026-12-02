@@ -186,12 +186,6 @@ module ClaudeInbox
 
       def self.adopt_args(bin, session_id) = [bin, "--bg", "--resume", session_id, "--remote-control"]
 
-      # Where the CLI keeps a directory's transcripts: every slash and dot in
-      # the path becomes a dash.
-      def self.transcript_path(cwd, session_id, home: Dir.home)
-        File.join(home, ".claude", "projects", cwd.gsub(%r{[/.]}, "-"), "#{session_id}.jsonl")
-      end
-
       # Flags that mark a claude process as one a program drives rather than one
       # you type in: the headless print mode and the SDK's stream protocol.
       HEADLESS_FLAGS = %w[-p --print --input-format --output-format].freeze
@@ -229,7 +223,7 @@ module ClaudeInbox
       # A worker nobody has messaged yet has an empty file, and the daemon
       # reports "source session not found" on resuming it.
       def transcript_empty?(cwd, session_id)
-        path = self.class.transcript_path(cwd, session_id)
+        path = Transcript.path(cwd, session_id)
         File.exist?(path) && File.zero?(path)
       end
 
