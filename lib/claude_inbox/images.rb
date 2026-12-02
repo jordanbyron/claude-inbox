@@ -3,6 +3,7 @@
 require "fileutils"
 require "securerandom"
 require_relative "../claude_inbox"
+require_relative "store"
 require_relative "subprocess"
 
 module ClaudeInbox
@@ -12,8 +13,8 @@ module ClaudeInbox
   module Images
     DEFAULT_DIR = File.join(CONFIG_DIR, "images")
     EXTENSIONS = %w[.png .jpg .jpeg .gif .webp .bmp .svg].freeze
-    # Matches Store::REAP_AFTER: an image is useless once the session that carried it is reaped.
-    KEEP_FOR = 14 * 24 * 3600
+    # An image is useless once the session that carried it is reaped.
+    KEEP_FOR = Store::REAP_AFTER
 
     Clipboard = Struct.new(:image, :text)
 
