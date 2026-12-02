@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "fileutils"
+require_relative "../claude_inbox"
 require_relative "store"
 require_relative "harnesses"
 
@@ -17,7 +18,7 @@ module ClaudeInbox
   # most daily.
   class Reaper
     RETRY_AFTER = 24 * 3600
-    DEFAULT_LOG = File.join(Dir.home, ".config", "claude-inbox", "reaped.log")
+    DEFAULT_LOG = File.join(CONFIG_DIR, "reaped.log")
 
     def initialize(client, store, log_path: DEFAULT_LOG, enabled: true)
       @client = client

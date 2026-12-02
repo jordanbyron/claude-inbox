@@ -2,6 +2,7 @@
 
 require "fileutils"
 require "json"
+require_relative "../claude_inbox"
 
 module ClaudeInbox
   # What another front end asks the inbox to do to a session: one file per
@@ -10,7 +11,7 @@ module ClaudeInbox
   # poll did not list waits a little, since it may have just started; one
   # the store cannot honour after that, or a verb it lacks, is dropped.
   class Actions
-    DEFAULT_DIR = File.join(Dir.home, ".config", "claude-inbox", "actions")
+    DEFAULT_DIR = File.join(CONFIG_DIR, "actions")
     SNOOZES = %w[m15 h1 tomorrow_9am until_woken].freeze
     # A file still being written parses as nothing for milliseconds; a
     # session not yet polled appears within one poll.

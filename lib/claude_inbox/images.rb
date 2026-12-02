@@ -2,6 +2,7 @@
 
 require "fileutils"
 require "securerandom"
+require_relative "../claude_inbox"
 require_relative "subprocess"
 
 module ClaudeInbox
@@ -9,7 +10,7 @@ module ClaudeInbox
   # clipboard, or the bytes a request sent. Each comes back as a path for
   # the prompt to mention.
   module Images
-    DEFAULT_DIR = File.join(Dir.home, ".config", "claude-inbox", "images")
+    DEFAULT_DIR = File.join(CONFIG_DIR, "images")
     EXTENSIONS = %w[.png .jpg .jpeg .gif .webp .bmp .svg].freeze
     # Matches Store::REAP_AFTER: an image is useless once the session that carried it is reaped.
     KEEP_FOR = 14 * 24 * 3600

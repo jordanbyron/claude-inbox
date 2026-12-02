@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../claude_inbox"
 require_relative "records"
 require_relative "store/entry"
 require_relative "store/row"
@@ -60,7 +61,7 @@ module ClaudeInbox
       sec
     end
 
-    DEFAULT_PATH = File.join(Dir.home, ".config", "claude-inbox", "state.json")
+    DEFAULT_PATH = File.join(CONFIG_DIR, "state.json")
 
     # A store that is not `writable` reads the file but never saves it: the
     # second inbox open at once, which reads along with the first rather

@@ -2,6 +2,7 @@
 
 require "json"
 require "time"
+require_relative "../claude_inbox"
 require_relative "records"
 require_relative "stack_links"
 require_relative "subprocess"
@@ -74,7 +75,7 @@ module ClaudeInbox
     FAILED_CHECKS = %w[FAILURE ERROR TIMED_OUT CANCELLED ACTION_REQUIRED STARTUP_FAILURE].freeze
 
     CACHE_PATH = File.join(Dir.home, ".claude", "gh-pr-status-cache.json")
-    RESOLVED_PATH = File.join(Dir.home, ".config", "claude-inbox", "prs.json")
+    RESOLVED_PATH = File.join(CONFIG_DIR, "prs.json")
 
     def initialize(cache_path: CACHE_PATH, resolved_path: RESOLVED_PATH, gh: "gh", clock: -> { Time.now })
       @cache_path = cache_path

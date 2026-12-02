@@ -14,7 +14,7 @@ module ClaudeInbox
   # collaborator is injectable so the spec touches neither network nor git.
   class Updater
     ROOT = File.expand_path("../..", __dir__)
-    CACHE_PATH = File.join(Dir.home, ".config", "claude-inbox", "update.json")
+    CACHE_PATH = File.join(CONFIG_DIR, "update.json")
     LATEST_URL = "https://rubygems.org/api/v1/versions/claude-inbox/latest.json"
     FRESH_FOR = 24 * 60 * 60
     TIMEOUT = 5

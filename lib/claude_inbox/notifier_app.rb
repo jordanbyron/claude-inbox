@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "fileutils"
+require_relative "../claude_inbox"
 require_relative "subprocess"
 
 module ClaudeInbox
@@ -8,7 +9,7 @@ module ClaudeInbox
   # the web app's icon, since macOS draws a notification's icon from the
   # bundle that sends it and offers no way to override it.
   class NotifierApp
-    DEFAULT_PATH = File.join(Dir.home, ".config", "claude-inbox", "notifier.app")
+    DEFAULT_PATH = File.join(CONFIG_DIR, "notifier.app")
     ID = "dev.claude-inbox.notifier"
     # Both drawn from remote/icon.svg; the .icns through iconutil, from a
     # 16-1024px iconset of rsvg-convert renders.

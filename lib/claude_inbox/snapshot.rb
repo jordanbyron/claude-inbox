@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../claude_inbox"
 require_relative "records"
 
 module ClaudeInbox
@@ -8,7 +9,7 @@ module ClaudeInbox
   # the rows change and every HEARTBEAT seconds regardless, so a reader can
   # tell a quiet inbox from one that has quit.
   class Snapshot
-    DEFAULT_PATH = File.join(Dir.home, ".config", "claude-inbox", "snapshot.json")
+    DEFAULT_PATH = File.join(CONFIG_DIR, "snapshot.json")
     HEARTBEAT = 5
 
     def self.disabled = new(path: nil)

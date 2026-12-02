@@ -3,6 +3,7 @@
 require "openssl"
 require "securerandom"
 require "socket"
+require_relative "../../claude_inbox"
 require_relative "../records"
 require_relative "../subprocess"
 
@@ -13,7 +14,7 @@ module ClaudeInbox
     # the Bonjour host after a clash, and joining another network brings
     # another address.
     class Pairing
-      DEFAULT_PATH = File.join(Dir.home, ".config", "claude-inbox", "listen.json")
+      DEFAULT_PATH = File.join(CONFIG_DIR, "listen.json")
       FIREWALL = "/usr/libexec/ApplicationFirewall/socketfilterfw"
       FIREWALL_STATES = {"0" => :off, "1" => :on, "2" => :block_all}.freeze
       NAME_TTL = 10
