@@ -2,6 +2,7 @@
 
 require_relative "subprocess"
 require_relative "claude/transcript"
+require_relative "text"
 
 module ClaudeInbox
   # A fresh title for a session from `claude -p`. The daemon names a job once,
@@ -49,10 +50,10 @@ module ClaudeInbox
       "Latest messages, oldest first:\n#{lines.join("\n")}"
     end
 
-    def clip(text, length) = text.to_s.gsub(/\s+/, " ").strip[0, length]
+    def clip(text, length) = Text.squish(text).to_s[0, length]
 
     def label(out)
-      text = out.downcase.gsub(/\s+/, " ").strip.gsub(/\A["“'`]+|["”'`.]+\z/, "")
+      text = Text.squish(out.downcase).to_s.gsub(/\A["“'`]+|["”'`.]+\z/, "")
       if text.empty? || text.split.size > WORDS || text.match?(DEGENERATE) || text.match?(CONVERSATIONAL)
         raise Error, "claude answered “#{text[0, 40]}” rather than a title"
       end
