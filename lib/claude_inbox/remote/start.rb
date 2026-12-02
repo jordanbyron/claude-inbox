@@ -2,7 +2,6 @@
 
 require "json"
 require "openssl"
-require_relative "../claude/agents_client"
 require_relative "../harnesses"
 require_relative "../images"
 require_relative "../session_request"
@@ -54,10 +53,10 @@ module ClaudeInbox
       def choices
         paths = dir_paths
         {
-          models: Claude::AgentsClient::MODELS,
-          efforts: Claude::AgentsClient::EFFORTS,
-          permission_modes: Claude::AgentsClient::PERMISSION_MODES & @allowed_modes,
-          colors: Claude::AgentsClient::COLORS,
+          models: SessionRequest::CHOICES[:model],
+          efforts: SessionRequest::CHOICES[:effort],
+          permission_modes: SessionRequest::CHOICES[:permission_mode] & @allowed_modes,
+          colors: SessionRequest::CHOICES[:color],
           dirs: paths.map { |path| {path: path, label: SessionRequest.label(path, paths), defaults: @settings.call(path).to_h} }
         }
       end
