@@ -1,5 +1,11 @@
 # claude-inbox
 
+> [!IMPORTANT]
+> [agent-inbox](https://github.com/jordanbyron/agent-inbox) is the successor
+> to claude-inbox. This project is open for adoption: if you'd like to take it
+> on, I'm happy to transfer ownership. See
+> [#539](https://github.com/jordanbyron/claude-inbox/issues/539).
+
 An inbox for Claude Code's background sessions, Codex threads and
 [T3 Code](https://github.com/pingdotgg/t3code)'s Codex and Antigravity threads. It lists
 what `claude agents` lists and adds snooze, settle, pinning and each session's
