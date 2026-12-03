@@ -37,7 +37,7 @@ module ClaudeInbox
 
     def closed? = state == "CLOSED"
 
-    # Merged or closed: nothing more will happen to it.
+    # Nothing more will happen to it.
     def resolved? = merged? || closed?
 
     def known? = !state.nil?
@@ -55,17 +55,9 @@ module ClaudeInbox
 
   # Finds the PRs a session is tied to and keeps their state fresh.
   #
-  # The links come from the daemon's scan of each background session's
-  # transcript, so a session that merely mentions a PR gets it too. The
-  # daemon keeps one PR per session, so StackLinks adds the rest of a stack
-  # the session opened. A session that names its git branch and remote also
-  # gets the PRs gh lists for that branch. A session with neither, such as an
-  # interactive one, has only the store's `pr` override.
-  #
   # A merged or closed PR never changes again, so once gh has said so, and
   # when, it goes in RESOLVED_PATH and gh is never asked about it again.
-  # Claude Code's cache never says when, and only covers PRs its own
-  # sessions opened.
+  # Claude Code's cache never says when.
   #
   # `enrich` never touches gh, since it stands between `claude agents` and
   # the first frame. `refresh` is the slow half, one network round trip per
@@ -126,7 +118,6 @@ module ClaudeInbox
 
     FIELDS = "number,state,isDraft,url,closedAt,statusCheckRollup,reviewDecision,mergeable,title"
 
-    # Parse `gh pr view --json` output.
     def self.parse(url, json)
       from_gh(url, JSON.parse(json))
     rescue JSON::ParserError
