@@ -2,6 +2,7 @@
 
 module ClaudeInbox
   VERSION = "0.15.0"
-  CHECKOUT = File.exist?(File.expand_path("../.git", __dir__))
+  ROOT = File.expand_path("..", __dir__)
+  CHECKOUT = File.exist?(File.join(ROOT, ".git"))
   CONFIG_DIR = File.join(Dir.home, ".config", "claude-inbox")
 end
