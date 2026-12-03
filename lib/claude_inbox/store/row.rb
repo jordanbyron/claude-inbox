@@ -115,7 +115,7 @@ module ClaudeInbox
         elsif pinned? then :pinned
         elsif !revived? && settled? then :settled # a resolved PR outranks Needs You
         elsif session.needs_you? || pr_needs_you? then acknowledged? ? :active : :needs_you
-        elsif fold_working && session.effective_state == "working" && !session.waiting_on_work? then :working
+        elsif fold_working && session.at_work? then :working
         else :active
         end
       end

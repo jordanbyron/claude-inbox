@@ -164,7 +164,7 @@ module ClaudeInbox
       pinned = sections.pinned.size
       needing = sections.needs_you.size
       running = sections.active + sections.working
-      working = running.count { |r| r.session.effective_state == "working" && !r.session.waiting_on_work? }
+      working = running.count { |r| r.session.at_work? }
       idle = running.count { |r| r.session.waiting_on_work? }
       terminals = sections.all.count { |r| r.session.terminal? }
       remotes = sections.all.count { |r| r.session.remote? }

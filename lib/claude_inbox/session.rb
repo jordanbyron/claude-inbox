@@ -63,6 +63,8 @@ module ClaudeInbox
     # gone quiet on what it started, or stopped saying it would be back.
     def waiting_on_work? = effective_state == "working" && busy == false
 
+    def at_work? = effective_state == "working" && !waiting_on_work?
+
     def needs_you? = %w[blocked error].include?(effective_state)
 
     def finished? = %w[done idle].include?(effective_state)

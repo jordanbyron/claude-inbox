@@ -74,6 +74,12 @@ RSpec.describe ClaudeInbox::Session do
     expect { original.instance_variable_set(:@state, "x") }.to raise_error(FrozenError)
   end
 
+  it "is at work while working and busy, not once working but quiet or done" do
+    expect(session(busy: true)).to be_at_work
+    expect(session(busy: false)).not_to be_at_work
+    expect(session(state: "done", busy: true)).not_to be_at_work
+  end
+
   it "folds an interactive status into the background vocabulary" do
     s = session(id: nil, kind: "interactive", state: nil, status: "waiting", session_id: "u1")
     expect(s.effective_state).to eq("blocked")
