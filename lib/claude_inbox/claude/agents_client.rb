@@ -28,8 +28,6 @@ module ClaudeInbox
       # Process-tree origins of sessions nobody drives directly; see `origins`.
       UNATTENDED = %i[subagent headless].freeze
 
-      attr_reader :jobs_dir
-
       def initialize(bin: "claude", jobs_dir: JobState::DEFAULT_DIR, sessions_dir: Roster::DEFAULT_DIR, transcripts: Transcript.new)
         @bin = bin
         @jobs_dir = jobs_dir
@@ -108,7 +106,7 @@ module ClaudeInbox
       def self.remote_url(bridge) = bridge && "https://claude.ai/code/session_#{bridge.delete_prefix("cse_")}"
 
       # The page for a session just started, once its bridge is in the job file.
-      def remote_url(id) = self.class.remote_url(JobState.read(id, jobs_dir: jobs_dir)&.bridge_id)
+      def remote_url(id) = self.class.remote_url(JobState.read(id, jobs_dir: @jobs_dir)&.bridge_id)
 
       WATCH_INTERVAL = 0.05
 
@@ -314,8 +312,8 @@ module ClaudeInbox
 
     # Reads a committed JSON fixture instead of the daemon.
     class FixtureClient < AgentsClient
-      def initialize(path, origins: {}, bridges: {})
-        super(jobs_dir: File.join(File.dirname(path), "jobs"), sessions_dir: File.join(File.dirname(path), "sessions"))
+      def initialize(path, jobs_dir: File.join(File.dirname(path), "jobs"), origins: {}, bridges: {})
+        super(jobs_dir: jobs_dir, sessions_dir: File.join(File.dirname(path), "sessions"))
         @path = path
         @origins = origins
         @bridges = bridges
