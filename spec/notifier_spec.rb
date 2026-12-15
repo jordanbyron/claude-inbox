@@ -84,12 +84,13 @@ RSpec.describe ClaudeInbox::Notifier do
     let(:runs) { [] }
     let(:status) { instance_double(Process::Status, success?: true, exitstatus: 0) }
     let(:result) { ClaudeInbox::Subprocess::Result.new("", "", status) }
-    let(:notifier) {
-      described_class.new(app: ClaudeInbox::NotifierApp.disabled, run: ->(*argv) {
+    let(:run) {
+      ->(*argv) {
         runs << argv
         result
-      })
+      }
     }
+    let(:notifier) { described_class.new(app: ClaudeInbox::NotifierApp.disabled, run: run) }
 
     it "only primes on the first call, then runs terminal-notifier for each change" do
       notifier.deliver(*poll[blocked])
@@ -116,10 +117,7 @@ RSpec.describe ClaudeInbox::Notifier do
     end
 
     it "sends nothing when disabled" do
-      disabled = described_class.new(app: ClaudeInbox::NotifierApp.disabled, run: ->(*argv) {
-        runs << argv
-        result
-      }, enabled: false)
+      disabled = described_class.new(app: ClaudeInbox::NotifierApp.disabled, run: run, enabled: false)
       disabled.deliver(*poll[working])
       disabled.deliver(*poll[blocked])
       sleep 0.05
