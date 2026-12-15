@@ -4,7 +4,8 @@ require "tmpdir"
 
 RSpec.describe ClaudeInbox::PullRequests do
   let(:now) { Time.at(1_789_600_000) }
-  let(:cached) { {cache_path: fixture_path("gh-pr-status-cache.json"), resolved_path: nil, clock: -> { now }} }
+  let(:clock) { StillClock.new(now) }
+  let(:cached) { {cache_path: fixture_path("gh-pr-status-cache.json"), resolved_path: nil, clock: clock} }
   let(:prs) { described_class.new(**cached, gh: nil) }
 
   it "seeds state from Claude Code's own cache" do
@@ -72,7 +73,7 @@ RSpec.describe ClaudeInbox::PullRequests do
   end
 
   it "asks gh for the state and the health in the one call" do
-    client = described_class.new(cache_path: nil, resolved_path: nil, gh: "gh", clock: -> { now })
+    client = described_class.new(cache_path: nil, resolved_path: nil, gh: "gh", clock: clock)
     out = '{"number":1,"state":"OPEN","isDraft":false,"statusCheckRollup":[{"conclusion":"FAILURE"}]}'
     ok = instance_double(Process::Status, success?: true)
     expect(ClaudeInbox::Subprocess).to receive(:capture)
@@ -85,15 +86,14 @@ RSpec.describe ClaudeInbox::PullRequests do
   end
 
   it "counts a change of health as a change worth publishing" do
-    later = now
     health = "CLEAN"
-    client = described_class.new(cache_path: nil, resolved_path: nil, gh: "gh", clock: -> { later })
+    client = described_class.new(cache_path: nil, resolved_path: nil, gh: "gh", clock: clock)
     allow(client).to receive(:fetch) { |u| ClaudeInbox::PullRequest.new(number: 1, url: u, state: "OPEN", health: health) }
     before = client.enrich([session(id: "x")], {"x" => "https://github.com/o/r/pull/1"}).first
     (open,), _ = client.refresh([before])
     expect(open.prs.first.health).to eq("CLEAN")
 
-    later = now + described_class::REFRESH_AFTER
+    clock.advance(described_class::REFRESH_AFTER)
     health = "FAILING"
     (failing,), moved = client.refresh([open])
     expect(moved).to be(true)
@@ -159,8 +159,7 @@ RSpec.describe ClaudeInbox::PullRequests do
   end
 
   it "asks gh once about a PR Claude Code's cache calls merged, since the cache never says when" do
-    later = now
-    client = described_class.new(**cached, clock: -> { later }, gh: "gh")
+    client = described_class.new(**cached, gh: "gh")
     url = "https://github.com/jordanbyron/parks_genie/pull/856"
     asked = 0
     allow(client).to receive(:fetch) do |u|
@@ -168,7 +167,7 @@ RSpec.describe ClaudeInbox::PullRequests do
       ClaudeInbox::PullRequest.new(number: 856, url: u, state: "MERGED", resolved_at: now.to_i - 60)
     end
     expect(client.status(url).resolved_at).to eq(now.to_i - 60)
-    later = now + described_class::REFRESH_AFTER
+    clock.advance(described_class::REFRESH_AFTER)
     client.status(url)
     expect(asked).to eq(1)
   end
@@ -177,8 +176,7 @@ RSpec.describe ClaudeInbox::PullRequests do
   # that asks: the first frame waits on it.
   it "finds a session's PRs from its branch, with gh asked once per refresh window" do
     listed = []
-    later = now
-    client = described_class.new(cache_path: nil, resolved_path: nil, gh: "gh", clock: -> { later })
+    client = described_class.new(cache_path: nil, resolved_path: nil, gh: "gh", clock: clock)
     allow(client).to receive(:fetch) { raise "a listed PR needs no gh pr view" }
     allow(client).to receive(:fetch_branch) do |repo, branch|
       listed << [repo, branch]
@@ -190,7 +188,7 @@ RSpec.describe ClaudeInbox::PullRequests do
     expect(client.enrich([s], {}).first.prs.map { |pr| [pr.number, pr.health] }).to eq([[12, "FAILING"]])
     expect(client.enrich([s], {"t" => "https://github.com/o/r/pull/9"}).first.prs.map(&:number)).to eq([9])
     client.refresh([s])
-    later = now + described_class::REFRESH_AFTER
+    clock.advance(described_class::REFRESH_AFTER)
     client.refresh([s])
     expect(listed).to eq([["o/r", "fix-it"]] * 2)
   end
@@ -244,7 +242,7 @@ RSpec.describe ClaudeInbox::PullRequests do
   # The poller hands the list to the main thread before it asks gh, so the
   # answers must land on new sessions, not on the ones already published.
   it "leaves the sessions it refreshed as they were" do
-    client = described_class.new(cache_path: nil, resolved_path: nil, gh: "gh", clock: -> { now })
+    client = described_class.new(cache_path: nil, resolved_path: nil, gh: "gh", clock: clock)
     allow(client).to receive(:fetch) { |u| ClaudeInbox::PullRequest.new(number: 1, url: u, state: "OPEN") }
     before = client.enrich([session(id: "x")], {"x" => "https://github.com/o/r/pull/1"}).first
     expect(before.prs.map(&:state)).to eq([nil])
@@ -259,7 +257,7 @@ RSpec.describe ClaudeInbox::PullRequests do
     Dir.mktmpdir do |dir|
       path = File.join(dir, "prs.json")
       url = "https://github.com/o/r/pull/7"
-      first = described_class.new(cache_path: nil, resolved_path: path, gh: "gh", clock: -> { now })
+      first = described_class.new(cache_path: nil, resolved_path: path, gh: "gh", clock: clock)
       asked = 0
       allow(first).to receive(:fetch) do |u|
         asked += 1
@@ -269,7 +267,7 @@ RSpec.describe ClaudeInbox::PullRequests do
       expect(asked).to eq(1)
       expect(JSON.parse(File.read(path))[url]["state"]).to eq("MERGED")
 
-      second = described_class.new(cache_path: nil, resolved_path: path, gh: "gh", clock: -> { now })
+      second = described_class.new(cache_path: nil, resolved_path: path, gh: "gh", clock: clock)
       allow(second).to receive(:fetch).and_raise("asked gh about a PR already known to be merged")
       pr = second.status(url)
       expect(pr).to be_merged
@@ -281,7 +279,7 @@ RSpec.describe ClaudeInbox::PullRequests do
   it "does not write anything a fetch left open" do
     Dir.mktmpdir do |dir|
       path = File.join(dir, "prs.json")
-      client = described_class.new(cache_path: nil, resolved_path: path, gh: "gh", clock: -> { now })
+      client = described_class.new(cache_path: nil, resolved_path: path, gh: "gh", clock: clock)
       allow(client).to receive(:fetch) { |u| ClaudeInbox::PullRequest.new(number: 1, url: u, state: "OPEN") }
       client.status("https://github.com/o/r/pull/1")
       expect(File.exist?(path)).to be(false)
