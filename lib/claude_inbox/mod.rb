@@ -9,12 +9,12 @@ module ClaudeInbox
   # gem's own folder moves with every version, so a link under ~/.config is
   # what settings.json names, refreshed by the installed gem on every launch.
   module Mod
-    DIR = File.expand_path("../../mod", __dir__)
+    DIR = File.join(ROOT, "mod")
     LINK = File.join(CONFIG_DIR, "mod")
     NAME = "inbox-pane"
     SETTINGS = File.join(Dir.home, ".claude", "settings.json")
     # What the pane runs headless: a checkout's own, or the gem's from PATH.
-    COMMAND = CHECKOUT ? File.expand_path("../../bin/claude-inbox", __dir__) : nil
+    COMMAND = CHECKOUT ? File.join(ROOT, "bin", "claude-inbox") : nil
 
     # Points the link at this gem's mod folder and returns the link. A folder
     # of that name that is not a link is left alone. From a checkout only a
